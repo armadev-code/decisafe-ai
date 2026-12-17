@@ -58,6 +58,7 @@ simulationForm.addEventListener("submit", async (event) => {
         console.log("Analysis result:", result);
 
         updateExposureResults(result);
+        updateAdditionalResults(result);
 
     } catch (error) {
         console.error("Analysis error:", error);
@@ -104,4 +105,56 @@ function updateExposureResults(result) {
     gauge.style.stroke = color;
     status.style.color = color;
     status.style.borderColor = color;
+}
+
+
+// Update distance analysis and protection guidance
+function updateAdditionalResults(result) {
+
+    const additionalResults = document.getElementById(
+        "additional-results"
+    );
+
+    const distanceContainer = document.getElementById(
+        "distance-estimates"
+    );
+
+    const distanceRecommendation = document.getElementById(
+        "distance-recommendation"
+    );
+
+    const soundRecommendation = document.getElementById(
+        "sound-recommendation"
+    );
+
+    const distanceAnalysis = result.distance_analysis;
+
+    // Clear previous estimates
+    distanceContainer.replaceChildren();
+
+    // Create distance cards
+    distanceAnalysis.estimates.forEach((estimate) => {
+
+        const card = document.createElement("div");
+        card.className = "distance-card";
+
+        const distance = document.createElement("strong");
+        distance.textContent = `${estimate.distance_meters} m`;
+
+        const level = document.createElement("span");
+        level.textContent = `${estimate.estimated_dba} dBA`;
+
+        card.append(distance, level);
+        distanceContainer.appendChild(card);
+    });
+
+    // Update recommendations
+    distanceRecommendation.textContent =
+        distanceAnalysis.recommendation;
+
+    soundRecommendation.textContent =
+        result.sound_recommendation;
+
+    // Display results
+    additionalResults.hidden = false;
 }

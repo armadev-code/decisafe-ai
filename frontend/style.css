@@ -319,3 +319,45 @@ select {
 #gauge-progress[stroke-dashoffset="100"] {
     opacity: 0;
 }
+
+
+
+/* Hidden elements */
+[hidden] {
+    display: none !important;
+}
+
+/* Distance estimates */
+#distance-estimates {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+}
+
+.distance-card {
+    flex: 1;
+    min-width: 100px;
+    padding: 16px 8px;
+    text-align: center;
+
+    background: var(--background);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+}
+
+.distance-card strong {
+    display: block;
+    color: var(--primary);
+    font-size: 20px;
+}
+
+.distance-card span {
+    color: var(--text-secondary);
+    font-size: 14px;
+}
+
+#additional-results p {
+    font-size: 15px;
+    line-height: 1.8;
+}
