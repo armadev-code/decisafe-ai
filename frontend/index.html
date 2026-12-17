@@ -48,6 +48,81 @@
           Simulation
         </button>
       </div>
+      <!-- Analysis dashboard -->
+      <div class="dashboard">
+        <section class="panel" id="simulation-panel">
+          <h3>Simulation Settings</h3>
+
+          <form id="simulation-form">
+            <div class="form-group">
+              <label for="sound-source">Sound Source</label>
+
+              <select id="sound-source" required>
+                <option value="jackhammer">Jackhammer</option>
+                <option value="drilling">Drilling</option>
+                <option value="engine_idling">Engine Idling</option>
+                <option value="car_horn">Car Horn</option>
+                <option value="siren">Siren</option>
+                <option value="street_music">Street Music</option>
+                <option value="air_conditioner">Air Conditioner</option>
+                <option value="children_playing">Children Playing</option>
+                <option value="dog_bark">Dog Bark</option>
+                <option value="gun_shot">Gunshot</option>
+                <option value="unknown">Unknown</option>
+              </select>
+            </div>
+
+            <div class="input-grid">
+              <div class="form-group">
+                <label for="noise-level">Noise Level (dBA)</label>
+                <input
+                  type="number"
+                  id="noise-level"
+                  value="97"
+                  min="0"
+                  step="0.1"
+                  required
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="duration">Duration (min)</label>
+                <input
+                  type="number"
+                  id="duration"
+                  value="20"
+                  min="0.1"
+                  step="0.1"
+                  required
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="distance">Distance (m)</label>
+                <input
+                  type="number"
+                  id="distance"
+                  value="2"
+                  min="0.1"
+                  step="0.1"
+                  required
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="environment">Environment</label>
+
+                <select id="environment" required>
+                  <option value="outdoor">Outdoor</option>
+                  <option value="indoor">Indoor</option>
+                </select>
+              </div>
+            </div>
+
+            <button type="submit" class="primary-button">Run Simulation</button>
+          </form>
+        </section>
+      </div>
     </main>
   </body>
 </html>
