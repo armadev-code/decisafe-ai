@@ -13,7 +13,8 @@ from sklearn.model_selection import GroupKFold, cross_validate
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-DATA_PATH = BASE_DIR / "data" / "processed" / "audio_features.csv"
+DATA_PATH = BASE_DIR / "data" / "processed" / "audio_features_v2.csv"
+
 
 df = pd.read_csv(DATA_PATH)
 
@@ -102,6 +103,6 @@ results_dir = BASE_DIR / "results"
 results_dir.mkdir(exist_ok=True)
 
 results_df.to_csv(
-    results_dir / "model_comparison.csv",
+    results_dir / "model_comparison_v2.csv",
     index=False
 )
