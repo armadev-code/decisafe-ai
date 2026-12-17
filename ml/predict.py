@@ -3,14 +3,13 @@ import argparse
 import joblib
 import librosa
 import pandas as pd
-import numpy as np
 
 from extract_features import extract_features
 
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-MODEL_PATH = BASE_DIR / "models" / "decisafe_svm.joblib"
+MODEL_PATH = BASE_DIR / "models" / "decisafe_svm_v2.joblib"
 
 AUDIO_PATH = BASE_DIR / "data" / "raw" / "UrbanSound8K" / "audio"
 
@@ -36,22 +35,8 @@ def predict_sound(file_path):
         columns=model.feature_names_in_
     )
 
-        # Predict sound class
+    # Predict sound class
     prediction = model.predict(features_df)
-
-    # Calculate decision scores
-    scores = model.decision_function(features_df)[0]
-
-    sorted_scores = np.sort(scores)
-
-    score_margin = sorted_scores[-1] - sorted_scores[-2]    
-
-    print("\nDecision scores:")
-
-    for label, score in zip(model.classes_, scores):
-        print(f"{label}: {score:.4f}")
-
-    print(f"\nScore margin: {score_margin:.4f}")
 
     return prediction[0]
 
@@ -83,7 +68,7 @@ if __name__ == "__main__":
     else:
 
         csv_path = (
-            BASE_DIR / "data" / "processed" / "audio_features_v2.csv"
+            BASE_DIR / "data" / "processed" / "audio_features_v3.csv"
         )
 
         df = pd.read_csv(csv_path)
