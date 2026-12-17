@@ -91,7 +91,19 @@ class AnalysisRequest(BaseModel):
     duration_minutes: float = Field(gt=0, le=1440)
     distance: float = Field(gt=0, le=10000)
     environment: Literal["indoor", "outdoor"]
-    sound_class: str
+    sound_class: Literal[
+        "air_conditioner",
+        "car_horn",
+        "children_playing",
+        "dog_bark",
+        "drilling",
+        "engine_idling",
+        "gun_shot",
+        "jackhammer",
+        "siren",
+        "street_music",
+        "unknown"
+    ]
     measurement_type: Literal["simulation", "calibrated"]
 
 
