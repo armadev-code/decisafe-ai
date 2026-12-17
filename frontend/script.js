@@ -368,6 +368,9 @@ let recordingSession = 0;
 
 // Release microphone resources
 function stopMicrophone() {
+
+    stopWaveform();
+    
     clearInterval(recordingInterval);
     clearTimeout(recordingTimeout);
 
@@ -381,7 +384,9 @@ function stopMicrophone() {
 
     microphoneStream = null;
     activeRecorder = null;
+    
 }
+
 
 // Start microphone recording
 recordButton.addEventListener("click", async () => {
@@ -395,7 +400,11 @@ recordButton.addEventListener("click", async () => {
 
     try {
         const stream = await navigator.mediaDevices.getUserMedia({
-            audio: true
+            audio: {
+                echoCancellation: false,
+                noiseSuppression: false,
+                autoGainControl: false
+            }
         });
 
         if (session !== recordingSession) {
@@ -404,6 +413,12 @@ recordButton.addEventListener("click", async () => {
         }
 
         microphoneStream = stream;
+        const track = stream.getAudioTracks()[0];
+
+        console.log("Microphone:", track.label);
+        console.log("Enabled:", track.enabled);
+        console.log("Muted:", track.muted);
+        console.log("State:", track.readyState);
 
         const recorder = new MediaRecorder(stream);
         activeRecorder = recorder;
@@ -443,6 +458,7 @@ recordButton.addEventListener("click", async () => {
         };
 
         recorder.start();
+        startWaveform(stream);
 
         let remainingSeconds = 5;
 
@@ -481,3 +497,87 @@ recordButton.addEventListener("click", async () => {
         console.error("Microphone error:", error);
     }
 });
+
+
+
+// Real-time audio visualization
+const waveform = document.getElementById("waveform");
+const canvasContext = waveform.getContext("2d");
+
+let audioContext = null;
+let animationId = null;
+
+function startWaveform(stream) {
+
+    audioContext = new AudioContext();
+
+    const analyser = audioContext.createAnalyser();
+    const source = audioContext.createMediaStreamSource(stream);
+
+    source.connect(analyser);
+
+    analyser.fftSize = 2048;
+
+    const dataArray = new Uint8Array(analyser.fftSize);
+
+    function draw() {
+
+        animationId = requestAnimationFrame(draw);
+
+        analyser.getByteTimeDomainData(dataArray);
+
+        canvasContext.clearRect(
+            0, 0, waveform.width, waveform.height
+        );
+
+        canvasContext.lineWidth = 2;
+        canvasContext.strokeStyle = "#20e6cc";
+
+        canvasContext.beginPath();
+
+        const sliceWidth = waveform.width / dataArray.length;
+
+        let x = 0;
+
+        for (let i = 0; i < dataArray.length; i++) {
+
+            const sensitivity = 6;
+
+            const value = (dataArray[i] - 128) / 128;
+
+            const amplitude = Math.max(
+                -1,
+                Math.min(1, value * sensitivity)
+            );
+
+            const y = (1 - amplitude) * waveform.height / 2;
+
+            if (i === 0) {
+                canvasContext.moveTo(x, y);
+            } else {
+                canvasContext.lineTo(x, y);
+            }
+
+            x += sliceWidth;
+        }
+
+        canvasContext.stroke();
+    }
+
+    draw();
+}
+
+// Stop audio visualization
+function stopWaveform() {
+
+    cancelAnimationFrame(animationId);
+
+    if (audioContext) {
+        audioContext.close();
+        audioContext = null;
+    }
+
+    canvasContext.clearRect(
+        0, 0, waveform.width, waveform.height
+    );
+}
