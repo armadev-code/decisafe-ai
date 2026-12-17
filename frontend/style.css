@@ -232,3 +232,90 @@ select {
     }
 }
 
+
+
+
+/* Exposure gauge */
+.dose-gauge {
+    position: relative;
+    width: 100%;
+    max-width: 340px;
+    margin: 20px auto;
+}
+
+.dose-gauge svg {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.gauge-background,
+#gauge-progress {
+    fill: none;
+    stroke-width: 12;
+    stroke-linecap: round;
+}
+
+.gauge-background {
+    stroke: var(--border);
+}
+
+#gauge-progress {
+    stroke: var(--primary);
+    transition: stroke-dashoffset 1s ease,
+                stroke 0.4s ease;
+}
+
+/* Gauge text */
+.gauge-content {
+    position: absolute;
+    bottom: 8%;
+    left: 50%;
+    transform: translateX(-50%);
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    white-space: nowrap;
+}
+
+#dose-value {
+    font-size: clamp(28px, 4vw, 48px);
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.gauge-content span {
+    font-size: 14px;
+    color: var(--text-secondary);
+}
+
+/* Exposure status */
+.exposure-status {
+    width: fit-content;
+    margin: 20px auto;
+    padding: 8px 20px;
+
+    background: rgba(32, 230, 204, 0.1);
+    color: var(--primary);
+
+    border: 1px solid rgba(32, 230, 204, 0.2);
+    border-radius: 30px;
+
+    font-size: 14px;
+    font-weight: 600;
+    text-align: center;
+}
+
+/* Exposure recommendation */
+#exposure-recommendation {
+    text-align: center;
+    color: var(--text-secondary);
+    font-size: 15px;
+    line-height: 1.7;
+}
+
+#gauge-progress[stroke-dashoffset="100"] {
+    opacity: 0;
+}
