@@ -35,3 +35,6 @@ for _, row in unknown_samples.iterrows():
     prediction = predict_sound(file_path)
 
     print("Predicted class:", prediction)
+
+
+    

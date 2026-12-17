@@ -1,5 +1,7 @@
-from backend.acoustics import calculate_noise_dose
-
+from backend.acoustics import (
+    calculate_noise_dose,
+    estimate_sound_level
+)
 
 def assess_exposure(decibel: float, duration_minutes: float) -> dict:
 
@@ -95,6 +97,49 @@ def get_sound_recommendation(sound_class: str) -> str:
         "to excessive noise when safe."
     )
 
+def get_distance_recommendation(
+    decibel: float,
+    current_distance: float,
+    environment: str
+) -> dict:
+
+    if environment != "outdoor":
+        return {
+            "environment": environment,
+            "estimates": [],
+            "recommendation": (
+                "Sound reflections may affect distance estimates. "
+                "Move to a quieter location when safe and measure again."
+            )
+        }
+
+    estimates = []
+
+    for multiplier in [2, 3, 4]:
+
+        target_distance = current_distance * multiplier
+
+        estimated_level = estimate_sound_level(
+            decibel,
+            current_distance,
+            target_distance
+        )
+
+        estimates.append({
+            "distance_meters": round(target_distance, 2),
+            "estimated_dba": round(estimated_level, 2)
+        })
+
+    return {
+        "environment": environment,
+        "estimates": estimates,
+        "recommendation": (
+            "These estimates assume a single point source "
+            "in an ideal open environment. "
+            "Increase your distance when safe and measure again."
+        )
+    }
+
 
 if __name__ == "__main__":
 
@@ -108,3 +153,24 @@ if __name__ == "__main__":
     print("Drilling:", get_sound_recommendation("drilling"))
     print("Music:", get_sound_recommendation("street_music"))
     print("Unknown:", get_sound_recommendation("unknown"))
+
+
+
+    print("\nOutdoor distance analysis:")
+
+    outdoor_result = get_distance_recommendation(
+        100, 2, "outdoor"
+    )
+
+    for item in outdoor_result["estimates"]:
+        print(item)
+
+    print(outdoor_result["recommendation"])
+
+    print("\nIndoor distance analysis:")
+
+    indoor_result = get_distance_recommendation(
+        100, 2, "indoor"
+    )
+
+    print(indoor_result["recommendation"])
