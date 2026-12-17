@@ -16,6 +16,7 @@ modeTabs.forEach((tab) => {
         currentMode = tab.dataset.mode;
         // Cancel recording when leaving microphone mode
 if (currentMode !== "microphone") {
+    clearRecordingPreview();
     recordingSession++;
     stopMicrophone();
 
@@ -360,6 +361,10 @@ const recordingTimer = document.getElementById("recording-timer");
 const recordingStatus = document.getElementById("recording-status");
 
 let recordedAudio = null;
+const recordingPreview = document.getElementById("recording-preview");
+const audioPlayer = document.getElementById("recorded-audio");
+
+let recordingURL = null;
 let activeRecorder = null;
 let microphoneStream = null;
 let recordingInterval = null;
@@ -392,6 +397,7 @@ function stopMicrophone() {
 recordButton.addEventListener("click", async () => {
 
     const session = ++recordingSession;
+    clearRecordingPreview();
 
     recordButton.disabled = true;
     recordedAudio = null;
@@ -443,7 +449,11 @@ recordButton.addEventListener("click", async () => {
             recordButton.textContent = "Record Again";
             recordButton.disabled = false;
 
-            console.log("Recorded audio:", recordedAudio);
+            // Preview recorded audio
+            recordingURL = URL.createObjectURL(recordedAudio);
+
+            audioPlayer.src = recordingURL;
+            recordingPreview.hidden = false;
         };
 
         recorder.onerror = () => {
@@ -581,3 +591,40 @@ function stopWaveform() {
         0, 0, waveform.width, waveform.height
     );
 }
+
+// Release previous audio preview
+function clearRecordingPreview() {
+
+    audioPlayer.pause();
+    audioPlayer.removeAttribute("src");
+    audioPlayer.load();
+
+    if (recordingURL) {
+        URL.revokeObjectURL(recordingURL);
+        recordingURL = null;
+    }
+
+    recordingPreview.hidden = true;
+}
+
+
+// Stop recording when the browser tab becomes hidden
+document.addEventListener("visibilitychange", () => {
+
+    if (document.hidden) {
+
+        audioPlayer.pause();
+
+        if (recordButton.disabled) {
+            recordingSession++;
+            stopMicrophone();
+
+            recordedAudio = null;
+
+            recordingTimer.textContent = "00:05";
+            recordingStatus.textContent = "Recording cancelled";
+            recordButton.textContent = "Start Recording";
+            recordButton.disabled = false;
+        }
+    }
+});
