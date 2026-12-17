@@ -6,6 +6,15 @@ from fastapi import FastAPI, File, UploadFile, HTTPException
 
 from ml.predict import predict_sound
 
+from typing import Literal
+from pydantic import BaseModel, Field
+
+from backend.recommendations import (
+    assess_exposure,
+    get_sound_recommendation,
+    get_distance_recommendation
+)
+
 app=FastAPI(
     title="DeciSafe AI",
     description="AI-powered acoustic analysis and noise exposure assessment",
@@ -74,4 +83,41 @@ def predict_audio(file: UploadFile = File(...)):
         "filename": file.filename,
         "predicted_class": str(prediction),
         "status": "success"
+    }
+
+
+class AnalysisRequest(BaseModel):
+    decibel: float = Field(ge=80, le=140)
+    duration_minutes: float = Field(gt=0, le=1440)
+    distance: float = Field(gt=0, le=10000)
+    environment: Literal["indoor", "outdoor"]
+    sound_class: str
+    measurement_type: Literal["simulation", "calibrated"]
+
+
+@app.post("/analyze")
+def analyze_exposure(data: AnalysisRequest):
+
+    exposure = assess_exposure(
+        data.decibel,
+        data.duration_minutes
+    )
+
+    sound_recommendation = get_sound_recommendation(
+        data.sound_class
+    )
+
+    distance_analysis = get_distance_recommendation(
+        data.decibel,
+        data.distance,
+        data.environment
+    )
+
+    return {
+        "status": "success",
+        "sound_class": data.sound_class,
+        "measurement_type": data.measurement_type,
+        "exposure_analysis": exposure,
+        "sound_recommendation": sound_recommendation,
+        "distance_analysis": distance_analysis
     }
