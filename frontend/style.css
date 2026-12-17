@@ -1,0 +1,63 @@
+/* Color palette */
+:root {
+    --background: #020f1b;
+    --surface: #071b29;
+    --surface-hover: #0c2636;
+
+    --primary: #20e6cc;
+    --primary-hover: #14c9b2;
+
+    --text-primary: #f5f9fc;
+    --text-secondary: #94a9bb;
+
+    --border: #1c3b4d;
+
+    --success: #34d399;
+    --warning: #fbbf24;
+    --danger: #ef4444;
+}
+
+/* Global reset */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* Page layout */
+body {
+    min-height: 100vh;
+    background: var(--background);
+    color: var(--text-primary);
+    font-family: "Segoe UI", Arial, sans-serif;
+    line-height: 1.6;
+}
+
+/* Header */
+header {
+    padding: 24px 8%;
+    border-bottom: 1px solid var(--border);
+}
+
+header h1 {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--primary);
+}
+
+/* Main content */
+main {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 48px 24px;
+}
+
+main h2 {
+    font-size: 32px;
+    margin-bottom: 8px;
+}
+
+main p {
+    color: var(--text-secondary);
+    font-size: 16px;
+}
