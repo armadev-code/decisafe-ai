@@ -8,6 +8,8 @@ from ml.predict import predict_sound
 
 from typing import Literal
 from pydantic import BaseModel, Field
+from pathlib import Path
+from fastapi.staticfiles import StaticFiles
 
 from backend.recommendations import (
     assess_exposure,
@@ -133,3 +135,15 @@ def analyze_exposure(data: AnalysisRequest):
         "sound_recommendation": sound_recommendation,
         "distance_analysis": distance_analysis
     }
+
+
+
+BASE_DIR =Path(__file__).resolve().parent.parent
+FRONTEND_DIR=BASE_DIR / "frontend"
+
+
+app.mount(
+    "/app",
+    StaticFiles(directory=FRONTEND_DIR,html=True),
+    name="frontend"
+)
