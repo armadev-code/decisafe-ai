@@ -14,6 +14,17 @@ modeTabs.forEach((tab) => {
     tab.addEventListener("click", () => {
 
         currentMode = tab.dataset.mode;
+        // Cancel recording when leaving microphone mode
+if (currentMode !== "microphone") {
+    recordingSession++;
+    stopMicrophone();
+
+    recordedAudio = null;
+    recordingTimer.textContent = "00:05";
+    recordingStatus.textContent = "Ready to record";
+    recordButton.textContent = "Start Recording";
+    recordButton.disabled = false;
+}
 
         // Update visible panels
 simulationPanel.hidden = currentMode !== "simulation";
@@ -339,4 +350,134 @@ usePrediction.addEventListener("click", () => {
     noiseLevel.value = "";
     noiseLevel.focus();
 
+});
+
+
+
+// Microphone recording controls
+const recordButton = document.getElementById("record-button");
+const recordingTimer = document.getElementById("recording-timer");
+const recordingStatus = document.getElementById("recording-status");
+
+let recordedAudio = null;
+let activeRecorder = null;
+let microphoneStream = null;
+let recordingInterval = null;
+let recordingTimeout = null;
+let recordingSession = 0;
+
+// Release microphone resources
+function stopMicrophone() {
+    clearInterval(recordingInterval);
+    clearTimeout(recordingTimeout);
+
+    if (activeRecorder?.state === "recording") {
+        activeRecorder.stop();
+    }
+
+    microphoneStream?.getTracks().forEach(track => {
+        track.stop();
+    });
+
+    microphoneStream = null;
+    activeRecorder = null;
+}
+
+// Start microphone recording
+recordButton.addEventListener("click", async () => {
+
+    const session = ++recordingSession;
+
+    recordButton.disabled = true;
+    recordedAudio = null;
+
+    recordingStatus.textContent = "Requesting microphone permission...";
+
+    try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+            audio: true
+        });
+
+        if (session !== recordingSession) {
+            stream.getTracks().forEach(track => track.stop());
+            return;
+        }
+
+        microphoneStream = stream;
+
+        const recorder = new MediaRecorder(stream);
+        activeRecorder = recorder;
+
+        const audioChunks = [];
+
+        recorder.ondataavailable = (event) => {
+            if (event.data.size > 0) {
+                audioChunks.push(event.data);
+            }
+        };
+
+        recorder.onstop = () => {
+
+            if (session !== recordingSession) return;
+
+            recordedAudio = new Blob(audioChunks, {
+                type: recorder.mimeType
+            });
+
+            recordingStatus.textContent = "Recording completed";
+            recordButton.textContent = "Record Again";
+            recordButton.disabled = false;
+
+            console.log("Recorded audio:", recordedAudio);
+        };
+
+        recorder.onerror = () => {
+            if (session !== recordingSession) return;
+
+            recordingSession++;
+            stopMicrophone();
+
+            recordingStatus.textContent = "Recording failed.";
+            recordButton.disabled = false;
+            recordButton.textContent = "Try Again";
+        };
+
+        recorder.start();
+
+        let remainingSeconds = 5;
+
+        recordingTimer.textContent = "00:05";
+        recordingStatus.textContent = "Recording...";
+        recordButton.textContent = "Recording...";
+
+        recordingInterval = setInterval(() => {
+
+            remainingSeconds--;
+
+            recordingTimer.textContent =
+                `00:0${Math.max(remainingSeconds, 0)}`;
+
+        }, 1000);
+
+        recordingTimeout = setTimeout(() => {
+
+            recordingTimer.textContent = "00:00";
+            stopMicrophone();
+
+        }, 5000);
+
+    } catch (error) {
+
+        if (session !== recordingSession) return;
+
+        stopMicrophone();
+
+        recordingStatus.textContent =
+            "Unable to access the microphone.";
+
+        recordButton.textContent = "Try Again";
+        recordButton.disabled = false;
+
+        console.error("Microphone error:", error);
+    }
 });
