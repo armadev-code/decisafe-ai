@@ -57,8 +57,51 @@ simulationForm.addEventListener("submit", async (event) => {
 
         console.log("Analysis result:", result);
 
+        updateExposureResults(result);
+
     } catch (error) {
         console.error("Analysis error:", error);
     }
 
 });
+
+
+
+// Update exposure analysis results
+function updateExposureResults(result) {
+
+    const exposure = result.exposure_analysis;
+    const dose = exposure.exposure_dose;
+
+    const gauge = document.getElementById("gauge-progress");
+    const doseValue = document.getElementById("dose-value");
+    const status = document.getElementById("exposure-status");
+    const recommendation = document.getElementById(
+        "exposure-recommendation"
+    );
+
+    // Update gauge progress
+    const progress = Math.min(Math.max(dose, 0), 100);
+
+    gauge.setAttribute("stroke-dashoffset", 100 - progress);
+
+    // Update displayed values
+    doseValue.textContent = `${dose.toFixed(2)}%`;
+    status.textContent = exposure.status;
+    recommendation.textContent = exposure.recommendation;
+
+    // Update colors
+    let color;
+
+    if (dose >= 100) {
+        color = "var(--danger)";
+    } else if (dose >= 50) {
+        color = "var(--warning)";
+    } else {
+        color = "var(--primary)";
+    }
+
+    gauge.style.stroke = color;
+    status.style.color = color;
+    status.style.borderColor = color;
+}
