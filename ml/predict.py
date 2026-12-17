@@ -4,7 +4,10 @@ import joblib
 import librosa
 import pandas as pd
 
-from extract_features import extract_features
+if __package__:
+    from .extract_features import extract_features
+else:
+    from extract_features import extract_features
 
 
 BASE_DIR = Path(__file__).resolve().parent.parent
