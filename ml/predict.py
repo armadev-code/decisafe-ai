@@ -3,6 +3,7 @@ import argparse
 import joblib
 import librosa
 import pandas as pd
+import numpy as np
 
 from extract_features import extract_features
 
@@ -35,8 +36,22 @@ def predict_sound(file_path):
         columns=model.feature_names_in_
     )
 
-    # Predict sound class
+        # Predict sound class
     prediction = model.predict(features_df)
+
+    # Calculate decision scores
+    scores = model.decision_function(features_df)[0]
+
+    sorted_scores = np.sort(scores)
+
+    score_margin = sorted_scores[-1] - sorted_scores[-2]    
+
+    print("\nDecision scores:")
+
+    for label, score in zip(model.classes_, scores):
+        print(f"{label}: {score:.4f}")
+
+    print(f"\nScore margin: {score_margin:.4f}")
 
     return prediction[0]
 
