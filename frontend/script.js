@@ -6,6 +6,7 @@ let currentMode = "simulation";
 // Analysis panels
 const simulationPanel = document.getElementById("simulation-panel");
 const uploadPanel = document.getElementById("upload-panel");
+const microphonePanel = document.getElementById("microphone-panel");
 const resultsPanel = document.getElementById("results-panel");
 const extraResults = document.getElementById("additional-results");
 
@@ -17,6 +18,7 @@ modeTabs.forEach((tab) => {
         // Update visible panels
 simulationPanel.hidden = currentMode !== "simulation";
 uploadPanel.hidden = currentMode !== "upload";
+microphonePanel.hidden = currentMode !== "microphone";
 resultsPanel.hidden = currentMode !== "simulation";
 
 // Hide previous additional results

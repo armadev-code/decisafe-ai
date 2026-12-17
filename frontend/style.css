@@ -483,3 +483,71 @@ select {
     font-size: 26px;
     font-weight: 700;
 }
+
+
+/* Microphone area */
+.microphone-area {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+
+    margin-top: 24px;
+    padding: 28px 16px;
+
+    background: var(--background);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+}
+
+/* Microphone icon */
+.microphone-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 84px;
+    height: 84px;
+
+    color: var(--primary);
+    background: rgba(32, 230, 204, 0.08);
+
+    border: 1px solid var(--primary);
+    border-radius: 50%;
+}
+
+.microphone-icon svg {
+    width: 40px;
+    height: 40px;
+}
+
+/* Audio waveform */
+#waveform {
+    display: block;
+    width: 100%;
+    height: 120px;
+
+    background: rgba(32, 230, 204, 0.03);
+    border-radius: 10px;
+}
+
+/* Recording timer */
+#recording-timer {
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--primary);
+    font-variant-numeric: tabular-nums;
+}
+
+#recording-status {
+    font-size: 14px;
+    color: var(--text-secondary);
+}
+
+/* Privacy information */
+.privacy-note {
+    margin-top: 16px;
+    text-align: center;
+    font-size: 13px;
+    color: var(--text-secondary);
+}

@@ -50,6 +50,50 @@
       </div>
       <!-- Analysis dashboard -->
       <div class="dashboard">
+        <!-- Microphone panel -->
+        <section class="panel" id="microphone-panel" hidden>
+          <h3>Live Sound Recognition</h3>
+
+          <p>
+            Record a short audio sample to identify environmental sounds using
+            AI.
+          </p>
+
+          <div class="microphone-area">
+            <div class="microphone-icon">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <rect x="9" y="2" width="6" height="12" rx="3" />
+
+                <path d="M5 10V11A7 7 0 0 0 19 11V10" />
+                <path d="M12 18V22" />
+                <path d="M8 22H16" />
+              </svg>
+            </div>
+
+            <canvas id="waveform" width="500" height="120"> </canvas>
+
+            <strong id="recording-timer">00:05</strong>
+
+            <p id="recording-status" aria-live="polite">Ready to record</p>
+          </div>
+
+          <button type="button" class="primary-button" id="record-button">
+            Start Recording
+          </button>
+
+          <p class="privacy-note">
+            Recording starts only with your permission. Audio is sent to the
+            server for analysis.
+          </p>
+        </section>
         <!-- Audio upload panel -->
         <section class="panel" id="upload-panel" hidden>
           <h3>AI Sound Recognition</h3>
