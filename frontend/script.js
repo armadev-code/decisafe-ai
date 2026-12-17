@@ -229,3 +229,70 @@ function showFileError(message) {
     audioFile.value = "";
     uploadButton.disabled = true;
 }
+
+
+// AI sound recognition
+const uploadForm = document.getElementById("upload-form");
+const predictionResult = document.getElementById("prediction-result");
+const predictedClass = document.getElementById("predicted-class");
+
+uploadForm.addEventListener("submit", async (event) => {
+
+    event.preventDefault();
+
+    const file = audioFile.files[0];
+
+    if (!file || uploadButton.disabled) {
+        return;
+    }
+
+    // Prepare audio file
+    const formData = new FormData();
+    formData.append("file", file);
+
+    // Loading state
+    uploadButton.disabled = true;
+    audioFile.disabled = true;
+    uploadButton.textContent = "Analyzing Audio...";
+
+    predictionResult.hidden = true;
+    fileError.hidden = true;
+
+    try {
+        const response = await fetch("/predict", {
+            method: "POST",
+            body: formData
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                result.detail || "Audio analysis failed."
+            );
+        }
+
+        // Format predicted class
+        const formattedClass = result.predicted_class
+            .replaceAll("_", " ")
+            .replace(/\b\w/g, letter => letter.toUpperCase());
+
+        // Display prediction
+        predictedClass.textContent = formattedClass;
+        predictionResult.hidden = false;
+
+        console.log("AI Prediction:", result);
+
+    } catch (error) {
+
+        fileError.textContent = error.message;
+        fileError.hidden = false;
+
+    } finally {
+
+        uploadButton.disabled = false;
+        audioFile.disabled = false;
+        uploadButton.textContent = "Identify Sound";
+
+    }
+});

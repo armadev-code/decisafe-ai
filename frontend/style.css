@@ -457,3 +457,29 @@ select {
     cursor: not-allowed;
     transform: none;
 }
+
+
+/* AI prediction result */
+#prediction-result {
+    margin-top: 24px;
+    padding: 20px;
+
+    background: rgba(32, 230, 204, 0.06);
+    border: 1px solid var(--primary);
+    border-radius: 14px;
+
+    text-align: center;
+}
+
+#prediction-result h4 {
+    color: var(--text-secondary);
+    font-size: 14px;
+    font-weight: 500;
+    margin-bottom: 8px;
+}
+
+#predicted-class {
+    color: var(--primary);
+    font-size: 26px;
+    font-weight: 700;
+}
