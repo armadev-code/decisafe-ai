@@ -6,3 +6,6 @@ matplotlib
 soundfile
 librosa
 joblib
+fastapi
+uvicorn
+python-multipart
