@@ -4,6 +4,9 @@ import pandas as pd
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.metrics import accuracy_score, classification_report
 
+import matplotlib.pyplot as plt
+from sklearn.metrics import ConfusionMatrixDisplay
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 DATA_PATH = BASE_DIR / "data" / "processed" / "audio_features.csv"
@@ -70,3 +73,32 @@ print(f"\nAccuracy: {accuracy:.4f}")
 
 print("\nClassification Report:")
 print(classification_report(y_test, y_pred, digits=4))
+
+
+# Create the confusion matrix
+fig, ax = plt.subplots(figsize=(12, 9))
+
+ConfusionMatrixDisplay.from_predictions(
+    y_test,
+    y_pred,
+    display_labels=model.classes_,
+    cmap="Blues",
+    xticks_rotation=45,
+    ax=ax
+)
+
+ax.set_title("DeciSafe AI - Random Forest Confusion Matrix")
+
+plt.tight_layout()
+
+# Save the confusion matrix
+results_dir = BASE_DIR / "results"
+results_dir.mkdir(exist_ok=True)
+
+plt.savefig(
+    results_dir / "random_forest_confusion_matrix.png",
+    dpi=300,
+    bbox_inches="tight"
+)
+
+plt.show()
