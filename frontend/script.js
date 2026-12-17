@@ -235,6 +235,7 @@ function showFileError(message) {
 const uploadForm = document.getElementById("upload-form");
 const predictionResult = document.getElementById("prediction-result");
 const predictedClass = document.getElementById("predicted-class");
+let detectedSound = null;
 
 uploadForm.addEventListener("submit", async (event) => {
 
@@ -279,6 +280,7 @@ uploadForm.addEventListener("submit", async (event) => {
 
         // Display prediction
         predictedClass.textContent = formattedClass;
+        detectedSound = result.predicted_class;
         predictionResult.hidden = false;
 
         console.log("AI Prediction:", result);
@@ -295,4 +297,44 @@ uploadForm.addEventListener("submit", async (event) => {
         uploadButton.textContent = "Identify Sound";
 
     }
+});
+
+
+// Transfer AI prediction to simulation
+const usePrediction = document.getElementById("use-prediction");
+
+usePrediction.addEventListener("click", () => {
+
+    if (!detectedSound) {
+        return;
+    }
+
+    const soundSource = document.getElementById("sound-source");
+
+    // Select predicted sound source
+    soundSource.value = detectedSound;
+
+    // Switch to simulation mode
+    document.querySelector('[data-mode="simulation"]').click();
+
+    // Reset previous analysis
+    document.getElementById("dose-value").textContent = "--%";
+
+    document.getElementById("gauge-progress")
+        .setAttribute("stroke-dashoffset", "100");
+
+    const status = document.getElementById("exposure-status");
+
+    status.textContent = "Awaiting Analysis";
+    status.style.removeProperty("color");
+    status.style.removeProperty("border-color");
+
+    document.getElementById("exposure-recommendation").textContent =
+        "Enter your exposure details to run a simulation.";
+
+    // Require a new noise level
+    const noiseLevel = document.getElementById("noise-level");
+    noiseLevel.value = "";
+    noiseLevel.focus();
+
 });
