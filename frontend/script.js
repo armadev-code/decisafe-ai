@@ -174,16 +174,58 @@ function updateAdditionalResults(result) {
 }
 
 
-// Display selected file name
+// Audio file validation
 const audioFile = document.getElementById("audio-file");
 const fileName = document.getElementById("file-name");
+const fileError = document.getElementById("file-error");
+const uploadButton = document.querySelector(
+    "#upload-form button[type='submit']"
+);
+
+const MAX_FILE_SIZE = 5 * 1024 * 1024;
+
+uploadButton.disabled = true;
 
 audioFile.addEventListener("change", () => {
 
     const file = audioFile.files[0];
 
-    fileName.textContent = file
-        ? file.name
-        : "No file selected";
+    fileError.hidden = true;
+    fileName.textContent = "No file selected";
+    uploadButton.disabled = true;
 
+    document.getElementById("prediction-result").hidden = true;
+
+    if (!file) {
+        return;
+    }
+
+    // Validate file extension
+    if (!file.name.toLowerCase().endsWith(".wav")) {
+        showFileError("Only WAV files are supported.");
+        return;
+    }
+
+    // Validate file size
+    if (file.size > MAX_FILE_SIZE) {
+        showFileError("File size must not exceed 5 MB.");
+        return;
+    }
+
+    // Reject empty files
+    if (file.size === 0) {
+        showFileError("The selected file is empty.");
+        return;
+    }
+
+    fileName.textContent = file.name;
+    uploadButton.disabled = false;
 });
+
+// Display validation error
+function showFileError(message) {
+    fileError.textContent = message;
+    fileError.hidden = false;
+    audioFile.value = "";
+    uploadButton.disabled = true;
+}

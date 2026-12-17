@@ -443,3 +443,17 @@ select {
     color: var(--text-secondary);
     font-size: 13px;
 }
+
+
+/* File validation errors */
+#file-error {
+    color: var(--danger);
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.primary-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+}
