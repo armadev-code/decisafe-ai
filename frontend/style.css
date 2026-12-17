@@ -576,3 +576,22 @@ select {
     height: 42px;
     color-scheme: dark;
 }
+
+/* Microphone prediction result */
+#microphone-result {
+    margin-top: 24px;
+    padding: 20px;
+
+    background: rgba(32, 230, 204, 0.06);
+    border: 1px solid var(--primary);
+    border-radius: 14px;
+
+    text-align: center;
+}
+
+#microphone-class {
+    display: block;
+    color: var(--primary);
+    font-size: 26px;
+    font-weight: 700;
+}

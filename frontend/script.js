@@ -595,6 +595,9 @@ function stopWaveform() {
 // Release previous audio preview
 function clearRecordingPreview() {
 
+    microphoneResult.hidden = true;
+    microphonePrediction = null;
+
     audioPlayer.pause();
     audioPlayer.removeAttribute("src");
     audioPlayer.load();
@@ -689,3 +692,85 @@ async function convertToWav(audioBlob) {
         type: "audio/wav"
     });
 }
+
+
+// Microphone AI analysis
+const analyzeRecording = document.getElementById("analyze-recording");
+const microphoneResult = document.getElementById("microphone-result");
+const microphoneClass = document.getElementById("microphone-class");
+
+let microphonePrediction = null;
+
+analyzeRecording.addEventListener("click", async () => {
+
+    if (!recordedAudio) return;
+
+    const recording = recordedAudio;
+
+    analyzeRecording.disabled = true;
+    analyzeRecording.textContent = "Analyzing Audio...";
+    microphoneResult.hidden = true;
+
+    try {
+
+        // Convert recording to WAV
+        const wavFile = await convertToWav(recording);
+
+        if (recording !== recordedAudio) return;
+
+        const formData = new FormData();
+        formData.append("file", wavFile, "recording.wav");
+
+        // Send recording to the AI model
+        const response = await fetch("/predict", {
+            method: "POST",
+            body: formData
+        });
+
+        const result = await response.json();
+
+        if (recording !== recordedAudio) return;
+
+        if (!response.ok) {
+            throw new Error(result.detail || "Analysis failed.");
+        }
+
+        microphonePrediction = result.predicted_class;
+
+        microphoneClass.textContent = microphonePrediction
+            .replaceAll("_", " ")
+            .replace(/\b\w/g, letter => letter.toUpperCase());
+
+        microphoneResult.hidden = false;
+
+        recordingStatus.textContent = "Analysis completed";
+
+    } catch (error) {
+
+        if (recording !== recordedAudio) return;
+
+        recordingStatus.textContent = "Unable to analyze recording.";
+        console.error("Microphone analysis error:", error);
+
+    } finally {
+
+        analyzeRecording.disabled = false;
+        analyzeRecording.textContent = "Analyze Recording";
+    }
+});
+
+
+
+// Transfer microphone prediction to simulation
+const useMicrophonePrediction = document.getElementById(
+    "use-microphone-prediction"
+);
+
+useMicrophonePrediction.addEventListener("click", () => {
+
+    if (!microphonePrediction) return;
+
+    detectedSound = microphonePrediction;
+
+    usePrediction.click();
+});
