@@ -34,6 +34,67 @@ def assess_exposure(decibel: float, duration_minutes: float) -> dict:
         "recommendation": recommendation
     }
 
+SOUND_RECOMMENDATIONS = {
+    "air_conditioner": (
+        "Increase your distance from the unit and "
+        "report unusually loud operation for maintenance."
+    ),
+
+    "car_horn": (
+        "Move away from heavy traffic when safe "
+        "and avoid prolonged roadside exposure."
+    ),
+
+    "children_playing": (
+        "Consider moving to a quieter area if the "
+        "environment becomes excessively loud."
+    ),
+
+    "dog_bark": (
+        "Increase your distance from the sound source "
+        "when safe and avoid prolonged exposure."
+    ),
+
+    "drilling": (
+        "Keep a safe distance from drilling equipment "
+        "and use appropriate hearing protection."
+    ),
+
+    "engine_idling": (
+        "Avoid standing unnecessarily close to "
+        "running engines."
+    ),
+
+    "gun_shot": (
+        "If you suspect gunfire, prioritize immediate "
+        "personal safety and follow emergency guidance."
+    ),
+
+    "jackhammer": (
+        "Stay outside designated construction zones "
+        "and use appropriate hearing protection."
+    ),
+
+    "siren": (
+        "Maintain awareness of emergency vehicles "
+        "and move away from the noise when safe."
+    ),
+
+    "street_music": (
+        "Move farther away from loudspeakers "
+        "and take regular listening breaks."
+    )
+}
+
+
+def get_sound_recommendation(sound_class: str) -> str:
+
+    return SOUND_RECOMMENDATIONS.get(
+        sound_class,
+        "The sound source is uncertain. Reduce exposure "
+        "to excessive noise when safe."
+    )
+
 
 if __name__ == "__main__":
 
@@ -41,3 +102,9 @@ if __name__ == "__main__":
 
     for key, value in result.items():
         print(f"{key}: {value}")
+
+    print("\nSound recommendations:")
+
+    print("Drilling:", get_sound_recommendation("drilling"))
+    print("Music:", get_sound_recommendation("street_music"))
+    print("Unknown:", get_sound_recommendation("unknown"))
