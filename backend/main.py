@@ -42,6 +42,12 @@ def health_check():
 
 @app.post("/predict")
 def predict_audio(file: UploadFile = File(...)):
+        # Validate file extension
+    if not file.filename or not file.filename.lower().endswith(".wav"):
+        raise HTTPException(
+            status_code=400,
+            detail="Only .wav files are allowed."
+        )
 
     # Limit uploaded audio to 5 MB
     max_size = 5 * 1024 * 1024
