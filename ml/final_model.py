@@ -15,7 +15,7 @@ from sklearn.svm import SVC
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-DATA_PATH = BASE_DIR / "data" / "processed" / "audio_features_v2.csv"
+DATA_PATH = BASE_DIR / "data" / "processed" / "audio_features_v3.csv"
 MODEL_DIR = BASE_DIR / "models"
 RESULTS_DIR = BASE_DIR / "results"
 
@@ -77,7 +77,7 @@ print(classification_report(y_test, y_pred, digits=4))
 # Save trained model
 joblib.dump(
     model,
-    MODEL_DIR / "decisafe_svm.joblib"
+    MODEL_DIR / "decisafe_svm_v2.joblib"
 )
 
 # Save evaluation results
@@ -88,7 +88,7 @@ report = classification_report(
 )
 
 pd.DataFrame(report).transpose().to_csv(
-    RESULTS_DIR / "final_model_report.csv"
+    RESULTS_DIR / "final_model_report_v2.csv"
 )
 
 print("\nModel successfully saved.")
