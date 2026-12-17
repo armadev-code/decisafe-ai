@@ -50,6 +50,60 @@
       </div>
       <!-- Analysis dashboard -->
       <div class="dashboard">
+        <!-- Audio upload panel -->
+        <section class="panel" id="upload-panel" hidden>
+          <h3>AI Sound Recognition</h3>
+
+          <p>
+            Upload an audio sample to identify its sound source using our
+            trained machine learning model.
+          </p>
+
+          <form id="upload-form">
+            <div class="upload-area">
+              <svg
+                class="upload-icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M12 16V3" />
+                <path d="M7 8L12 3L17 8" />
+                <path d="M4 15V19A2 2 0 0 0 6 21H18A2 2 0 0 0 20 19V15" />
+              </svg>
+
+              <input
+                type="file"
+                id="audio-file"
+                class="file-input"
+                accept=".wav"
+                required
+              />
+
+              <label for="audio-file" class="upload-button">
+                Choose Audio File
+              </label>
+
+              <p id="file-name">No file selected</p>
+
+              <span class="upload-info">
+                WAV format • Max 5 MB • Up to 10 seconds
+              </span>
+            </div>
+
+            <button type="submit" class="primary-button">Identify Sound</button>
+          </form>
+
+          <div id="prediction-result" hidden>
+            <h4>Detected Sound Source</h4>
+
+            <strong id="predicted-class"></strong>
+          </div>
+        </section>
         <section class="panel" id="simulation-panel">
           <h3>Simulation Settings</h3>
 

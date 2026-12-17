@@ -3,10 +3,24 @@ const modeTabs = document.querySelectorAll(".mode-tab");
 
 let currentMode = "simulation";
 
+// Analysis panels
+const simulationPanel = document.getElementById("simulation-panel");
+const uploadPanel = document.getElementById("upload-panel");
+const resultsPanel = document.getElementById("results-panel");
+const extraResults = document.getElementById("additional-results");
+
 modeTabs.forEach((tab) => {
     tab.addEventListener("click", () => {
 
         currentMode = tab.dataset.mode;
+
+        // Update visible panels
+simulationPanel.hidden = currentMode !== "simulation";
+uploadPanel.hidden = currentMode !== "upload";
+resultsPanel.hidden = currentMode !== "simulation";
+
+// Hide previous additional results
+extraResults.hidden = true;
 
         modeTabs.forEach((button) => {
             button.setAttribute(
@@ -158,3 +172,18 @@ function updateAdditionalResults(result) {
     // Display results
     additionalResults.hidden = false;
 }
+
+
+// Display selected file name
+const audioFile = document.getElementById("audio-file");
+const fileName = document.getElementById("file-name");
+
+audioFile.addEventListener("change", () => {
+
+    const file = audioFile.files[0];
+
+    fileName.textContent = file
+        ? file.name
+        : "No file selected";
+
+});
