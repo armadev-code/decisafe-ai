@@ -3,6 +3,10 @@ const modeTabs = document.querySelectorAll(".mode-tab");
 
 let currentMode = "simulation";
 
+let uploadStats = null;
+
+const uploadStatsPanel = document.getElementById("upload-stats-panel");
+
 // Analysis panels
 const simulationPanel = document.getElementById("simulation-panel");
 const uploadPanel = document.getElementById("upload-panel");
@@ -31,6 +35,7 @@ if (currentMode !== "microphone") {
         // Update visible panels
 simulationPanel.hidden = currentMode !== "simulation";
 uploadPanel.hidden = currentMode !== "upload";
+uploadStatsPanel.hidden = currentMode !== "upload";
 microphonePanel.hidden = currentMode !== "microphone";
 soundLevelPanel.hidden = currentMode !== "microphone";
 resultsPanel.hidden = currentMode !== "simulation";
@@ -221,6 +226,11 @@ const MAX_FILE_SIZE = 5 * 1024 * 1024;
 uploadButton.disabled = true;
 
 audioFile.addEventListener("change", () => {
+    uploadStats = null;
+
+    document.getElementById("upload-average").textContent = "--";
+    document.getElementById("upload-peak").textContent = "--";
+    document.getElementById("upload-weighted").textContent = "--";
 
     const file = audioFile.files[0];
 
@@ -313,6 +323,17 @@ uploadForm.addEventListener("submit", async (event) => {
             .replace(/\b\w/g, letter => letter.toUpperCase());
 
         // Display prediction
+        // Analyze uploaded audio levels
+        uploadStats = await calculateRecordingStats(file);
+
+        document.getElementById("upload-average").textContent =
+            uploadStats.average.toFixed(1);
+
+        document.getElementById("upload-peak").textContent =
+            uploadStats.peak.toFixed(1);
+
+        document.getElementById("upload-weighted").textContent =
+            uploadStats.weighted.toFixed(1);
         predictedClass.textContent = formattedClass;
         detectedSound = result.predicted_class;
         predictionResult.hidden = false;
@@ -338,6 +359,7 @@ uploadForm.addEventListener("submit", async (event) => {
 const usePrediction = document.getElementById("use-prediction");
 
 usePrediction.addEventListener("click", () => {
+    const isUpload = currentMode === "upload";
 
     if (!detectedSound) {
         return;
@@ -369,6 +391,18 @@ usePrediction.addEventListener("click", () => {
     // Require a new noise level
     const noiseLevel = document.getElementById("noise-level");
     noiseLevel.value = "";
+    // Transfer uploaded audio measurements
+    if (isUpload && uploadStats) {
+
+        const info = document.getElementById("measurement-info");
+
+        info.textContent =
+            `Average: ${uploadStats.average.toFixed(1)} dBFS | ` +
+            `Peak: ${uploadStats.peak.toFixed(1)} dBFS. ` +
+            "Enter the environmental dBA level for simulation.";
+
+        info.hidden = false;
+    }
     noiseLevel.focus();
 
 });

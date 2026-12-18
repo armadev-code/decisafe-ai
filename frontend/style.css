@@ -938,3 +938,10 @@ select {
     font-size: 12px;
     line-height: 1.5;
 }
+
+
+#upload-average {
+    color: var(--primary);
+    font-size: 52px;
+    font-weight: 700;
+}
