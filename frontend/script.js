@@ -7,6 +7,7 @@ let currentMode = "simulation";
 const simulationPanel = document.getElementById("simulation-panel");
 const uploadPanel = document.getElementById("upload-panel");
 const microphonePanel = document.getElementById("microphone-panel");
+const soundLevelPanel = document.getElementById("sound-level-panel");
 const resultsPanel = document.getElementById("results-panel");
 const extraResults = document.getElementById("additional-results");
 
@@ -31,6 +32,7 @@ if (currentMode !== "microphone") {
 simulationPanel.hidden = currentMode !== "simulation";
 uploadPanel.hidden = currentMode !== "upload";
 microphonePanel.hidden = currentMode !== "microphone";
+soundLevelPanel.hidden = currentMode !== "microphone";
 resultsPanel.hidden = currentMode !== "simulation";
 
 // Hide previous additional results
@@ -529,12 +531,33 @@ function startWaveform(stream) {
     analyser.fftSize = 2048;
 
     const dataArray = new Uint8Array(analyser.fftSize);
+    // High precision audio samples
+    const audioSamples = new Float32Array(analyser.fftSize);
+
+    const liveLevel = document.getElementById("live-level-value");
+
+    let lastUpdate = 0;
 
     function draw() {
 
         animationId = requestAnimationFrame(draw);
 
         analyser.getByteTimeDomainData(dataArray);
+        // Update live sound level every 100 milliseconds
+        const now = performance.now();
+
+        if (now - lastUpdate >= 100) {
+
+            analyser.getFloatTimeDomainData(audioSamples);
+
+            const dbfs = calculateDbfs(audioSamples);
+
+            liveLevel.textContent = Number.isFinite(dbfs)
+                ? dbfs.toFixed(1)
+                : "-∞";
+
+            lastUpdate = now;
+        }
 
         canvasContext.clearRect(
             0, 0, waveform.width, waveform.height
@@ -774,3 +797,23 @@ useMicrophonePrediction.addEventListener("click", () => {
 
     usePrediction.click();
 });
+
+
+
+// Calculate RMS sound level in dBFS
+function calculateDbfs(samples) {
+
+    let sumSquares = 0;
+
+    for (let i = 0; i < samples.length; i++) {
+        sumSquares += samples[i] * samples[i];
+    }
+
+    const rms = Math.sqrt(sumSquares / samples.length);
+
+    if (rms === 0) {
+        return -Infinity;
+    }
+
+    return 20 * Math.log10(rms);
+}

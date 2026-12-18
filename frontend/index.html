@@ -117,6 +117,39 @@
             server for analysis.
           </p>
         </section>
+        <!-- Sound level measurement panel -->
+        <section class="panel" id="sound-level-panel" hidden>
+          <h3>Sound Level Monitor</h3>
+
+          <div class="live-level">
+            <span>Live Level</span>
+
+            <strong id="live-level-value">--</strong>
+
+            <span>dBFS</span>
+          </div>
+
+          <div class="level-statistics">
+            <div class="level-card">
+              <span>Average Level</span>
+              <strong id="average-level">--</strong>
+              <span>dBFS</span>
+            </div>
+
+            <div class="level-card">
+              <span>Peak Level</span>
+              <strong id="peak-level">--</strong>
+              <span>dBFS</span>
+            </div>
+          </div>
+
+          <div class="calibration-status">Uncalibrated</div>
+
+          <p class="measurement-note">
+            Relative microphone levels only. Calibration is required to estimate
+            environmental noise levels in dBA.
+          </p>
+        </section>
         <!-- Audio upload panel -->
         <section class="panel" id="upload-panel" hidden>
           <h3>AI Sound Recognition</h3>

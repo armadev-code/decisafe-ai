@@ -595,3 +595,84 @@ select {
     font-size: 26px;
     font-weight: 700;
 }
+
+
+/* Live sound level */
+.live-level {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    margin: 24px 0;
+    padding: 32px 16px;
+
+    background: var(--background);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+}
+
+.live-level span {
+    color: var(--text-secondary);
+    font-size: 16px;
+}
+
+#live-level-value {
+    color: var(--primary);
+    font-size: clamp(40px, 5vw, 64px);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Sound statistics */
+.level-statistics {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+}
+
+.level-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+
+    padding: 20px 8px;
+
+    background: var(--background);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    text-align: center;
+}
+
+.level-card strong {
+    font-size: 28px;
+    color: var(--primary);
+}
+
+.level-card span {
+    font-size: 14px;
+    color: var(--text-secondary);
+}
+
+/* Calibration information */
+.calibration-status {
+    width: fit-content;
+    margin: 24px auto 16px;
+    padding: 8px 20px;
+
+    background: rgba(251, 191, 36, 0.08);
+    color: var(--warning);
+
+    border: 1px solid rgba(251, 191, 36, 0.3);
+    border-radius: 30px;
+
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.measurement-note {
+    text-align: center;
+    font-size: 14px;
+    color: var(--text-secondary);
+}
