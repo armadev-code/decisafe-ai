@@ -7,20 +7,33 @@ developed for DeciSafe AI.
 
 ## Dataset
 
-This project uses the UrbanSound8K dataset.
+This project uses the UrbanSound8K dataset (v1.0.0).
 
 Authors: Justin Salamon, Christopher Jacoby and Juan Pablo Bello.
 
-License: Creative Commons Attribution-NonCommercial 3.0 Unported.
+Institution: New York University.
 
-Dataset:
+Download Source: Zenodo
+
+https://zenodo.org/records/1203745
+
+DOI: https://doi.org/10.5281/zenodo.1203745
+
+Official Dataset Website:
 https://urbansounddataset.weebly.com/urbansound8k.html
 
-License:
+License: Creative Commons Attribution-NonCommercial 3.0.
+
 https://creativecommons.org/licenses/by-nc/3.0/
 
 The original dataset is not distributed in this repository.
 
+### Academic Reference
+
+Salamon, J., Jacoby, C., & Bello, J. P. (2014).
+A Dataset and Taxonomy for Urban Sound Research.
+22nd ACM International Conference on Multimedia,
+Orlando, Florida, USA.
 ## Trained Model
 
 The trained machine learning model was developed using
