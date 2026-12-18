@@ -676,3 +676,62 @@ select {
     font-size: 14px;
     color: var(--text-secondary);
 }
+
+
+/* Calibration settings */
+.calibration-panel {
+    margin-top: 20px;
+    margin-bottom: 20px;
+    padding: 18px;
+
+    background: var(--background);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+}
+
+.calibration-panel summary {
+    color: var(--primary);
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.calibration-description {
+    margin: 16px 0;
+    font-size: 14px;
+    color: var(--text-secondary);
+}
+
+.reset-calibration {
+    width: 100%;
+    margin-top: 12px;
+    padding: 12px;
+
+    background: transparent;
+    color: var(--text-secondary);
+
+    border: 1px solid var(--border);
+    border-radius: 10px;
+
+    font-family: inherit;
+    font-size: 14px;
+
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.reset-calibration:hover:not(:disabled) {
+    color: var(--danger);
+    border-color: var(--danger);
+}
+
+.reset-calibration:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+#calibration-message {
+    margin-top: 12px;
+    font-size: 14px;
+    text-align: center;
+}
