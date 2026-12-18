@@ -833,13 +833,63 @@ const useMicrophonePrediction = document.getElementById(
     "use-microphone-prediction"
 );
 
+// Transfer microphone prediction and estimated sound level
 useMicrophonePrediction.addEventListener("click", () => {
 
     if (!microphonePrediction) return;
 
+    // Calculate before switching modes
+    const estimatedDba = estimateDba(
+        latestWeightedDbfs,
+        calibrationOffset
+    );
+
     detectedSound = microphonePrediction;
 
+    // Switch to simulation
     usePrediction.click();
+
+    const noiseInput = document.getElementById("noise-level");
+
+    const measurementInfo = document.getElementById(
+        "measurement-info"
+    );
+
+    // Transfer estimated level when supported
+    if (
+        estimatedDba !== null &&
+        estimatedDba >= 80 &&
+        estimatedDba <= 140
+    ) {
+
+        noiseInput.value = estimatedDba.toFixed(1);
+
+        measurementInfo.textContent =
+            "Unverified microphone estimate. For simulation only.";
+
+    } else if (estimatedDba !== null) {
+
+        measurementInfo.textContent =
+            `Estimated level: ${estimatedDba.toFixed(1)} dBA. ` +
+            "Outside the supported simulation range (80–140 dBA).";
+
+    } else {
+
+        measurementInfo.textContent =
+            "No calibration available. Enter a reference noise level.";
+    }
+
+    measurementInfo.hidden = false;
+
+    // Clear previous simulation inputs
+    document.getElementById("duration").value = "";
+    document.getElementById("distance").value = "";
+
+    if (noiseInput.value) {
+        document.getElementById("duration").focus();
+    } else {
+        noiseInput.focus();
+    }
 });
 
 
@@ -1095,3 +1145,9 @@ helpButton.addEventListener("click", () => {
 closeHelp.addEventListener("click", () => {
     helpDialog.close();
 });
+
+// Hide previous measurement information
+document.getElementById("noise-level")
+    .addEventListener("input", () => {
+        document.getElementById("measurement-info").hidden = true;
+    });

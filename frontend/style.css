@@ -930,3 +930,11 @@ select {
     font-size: 13px;
     line-height: 1.6;
 }
+
+
+/* Measurement information */
+#measurement-info {
+    color: var(--warning);
+    font-size: 12px;
+    line-height: 1.5;
+}
