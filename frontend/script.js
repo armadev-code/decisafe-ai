@@ -901,3 +901,48 @@ async function calculateRecordingStats(blob) {
         await context.close();
     }
 }
+
+
+// Approximate A-weighting filter for 48 kHz audio
+function applyAWeighting(samples, sampleRate) {
+
+    if (sampleRate !== 48000) {
+        throw new Error("A-weighting requires 48 kHz audio.");
+    }
+
+    const data = Float64Array.from(samples);
+
+    // Digital filter coefficients
+    const sections = [
+        [1.9946144559930215, 0.9946217070140843, -2],
+        [1.8938704947230707, 0.8951597690946617, -2],
+        [0.22455845805977914, 0.012606625271546396, 2]
+    ];
+
+    for (const [a, b, c] of sections) {
+
+        let x1 = 0;
+        let x2 = 0;
+        let y1 = 0;
+        let y2 = 0;
+
+        for (let i = 0; i < data.length; i++) {
+
+            const x = data[i];
+
+            const y = x + c * x1 + x2
+                + a * y1 - b * y2;
+
+            data[i] = y;
+
+            x2 = x1;
+            x1 = x;
+
+            y2 = y1;
+            y1 = y;
+        }
+    }
+
+    // Normalize gain at 1 kHz
+    return data.map(value => value * 0.23418304260356643);
+}
