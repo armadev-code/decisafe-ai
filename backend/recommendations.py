@@ -103,12 +103,53 @@ SOUND_RECOMMENDATIONS = {
 }
 
 
-def get_sound_recommendation(sound_class: str) -> str:
+def get_sound_recommendation(
+    sound_class: str,
+    decibel: float = None,
+    dose: float = None
+) -> str:
 
-    return SOUND_RECOMMENDATIONS.get(
+    source_advice = SOUND_RECOMMENDATIONS.get(
         sound_class,
-        "The sound source is uncertain. Reduce exposure "
-        "to excessive noise when safe."
+        "The sound source is uncertain. "
+        "Monitor your surroundings."
+    )
+
+    # Preserve important emergency guidance
+    if sound_class in ["gun_shot", "siren"]:
+        return source_advice
+
+    if decibel is None:
+        return source_advice
+
+    # Below occupational dose threshold
+    if decibel < 80:
+        return (
+            "This estimated level is below the dose threshold. "
+            "Reassess if the noise becomes louder or conditions change. "
+            "Short measurements may miss sudden peaks."
+        )
+
+    # High exposure
+    if dose is not None and dose >= 100:
+        return (
+            "The reference dose has been reached. "
+            "Reduce further exposure when safe. "
+            + source_advice
+        )
+
+    # Elevated exposure
+    if dose is not None and dose >= 50:
+        return (
+            "Your accumulated exposure is elevated. "
+            "Limit additional exposure. "
+            + source_advice
+        )
+
+    # Lower exposure
+    return (
+        "Continue monitoring your exposure. "
+        + source_advice
     )
 
 def get_distance_recommendation(

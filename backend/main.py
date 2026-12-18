@@ -124,7 +124,9 @@ def analyze_exposure(data: AnalysisRequest):
     )
 
     sound_recommendation = get_sound_recommendation(
-        data.sound_class
+        data.sound_class,
+        data.decibel,
+        exposure["exposure_dose"]
     )
 
     distance_analysis = get_distance_recommendation(

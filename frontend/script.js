@@ -117,7 +117,8 @@ function updateExposureResults(result) {
 
         gauge.setAttribute("stroke-dashoffset", "100");
 
-        doseValue.textContent = "N/A";
+        doseValue.textContent = "< 80";
+        doseValue.nextElementSibling.textContent = "dBA · Below Threshold";
         status.textContent = exposure.status;
         recommendation.textContent = exposure.recommendation;
 
@@ -134,6 +135,7 @@ function updateExposureResults(result) {
 
     // Update displayed values
     doseValue.textContent = `${dose.toFixed(2)}%`;
+    doseValue.nextElementSibling.textContent = "Reference Dose";
     status.textContent = exposure.status;
     recommendation.textContent = exposure.recommendation;
 
