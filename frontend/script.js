@@ -422,18 +422,9 @@ recordButton.addEventListener("click", async () => {
 
         microphoneStream = stream;
         // Inspect microphone settings
-        const microphoneSettings = stream
-            .getAudioTracks()[0]
-            .getSettings();
+        
 
-        console.table({
-            sampleRate: microphoneSettings.sampleRate,
-            channelCount: microphoneSettings.channelCount,
-            sampleSize: microphoneSettings.sampleSize,
-            echoCancellation: microphoneSettings.echoCancellation,
-            noiseSuppression: microphoneSettings.noiseSuppression,
-            autoGainControl: microphoneSettings.autoGainControl
-        });
+        
         const track = stream.getAudioTracks()[0];
 
         console.log("Microphone:", track.label);
@@ -477,6 +468,8 @@ recordButton.addEventListener("click", async () => {
                 .then(stats => {
 
                     if (session !== recordingSession) return;
+
+                    
 
                     document.getElementById("average-level").textContent =
                         Number.isFinite(stats.average)
@@ -861,25 +854,39 @@ function calculateDbfs(samples) {
 
 
 // Calculate recording statistics
+// Calculate recording statistics
 async function calculateRecordingStats(blob) {
 
     const buffer = await blob.arrayBuffer();
 
-    const context = new AudioContext();
+    const context = new AudioContext({
+        sampleRate: 48000
+    });
 
     try {
+
         const audio = await context.decodeAudioData(buffer);
 
         let sumSquares = 0;
+        let weightedSumSquares = 0;
         let peak = 0;
 
         for (let channel = 0; channel < audio.numberOfChannels; channel++) {
 
             const samples = audio.getChannelData(channel);
 
+            // Apply A-weighting
+            const weightedSamples = applyAWeighting(
+                samples,
+                audio.sampleRate
+            );
+
             for (let i = 0; i < samples.length; i++) {
 
                 sumSquares += samples[i] * samples[i];
+
+                weightedSumSquares +=
+                    weightedSamples[i] * weightedSamples[i];
 
                 peak = Math.max(peak, Math.abs(samples[i]));
             }
@@ -889,12 +896,18 @@ async function calculateRecordingStats(blob) {
 
         const rms = Math.sqrt(sumSquares / totalSamples);
 
+        const weightedRms = Math.sqrt(
+            weightedSumSquares / totalSamples
+        );
+
         const averageDbfs = 20 * Math.log10(rms);
         const peakDbfs = 20 * Math.log10(peak);
+        const weightedDbfs = 20 * Math.log10(weightedRms);
 
         return {
             average: averageDbfs,
-            peak: peakDbfs
+            peak: peakDbfs,
+            weighted: weightedDbfs
         };
 
     } finally {
