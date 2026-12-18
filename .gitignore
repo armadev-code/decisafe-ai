@@ -23,6 +23,9 @@ data/*
 *.keras
 *.tflite
 
+# Include the production model
+!models/decisafe_svm_v2.joblib
+
 # Jupyter Notebook
 .ipynb_checkpoints/
 
