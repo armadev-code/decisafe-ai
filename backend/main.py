@@ -95,7 +95,7 @@ def predict_audio(file: UploadFile = File(...)):
 
 
 class AnalysisRequest(BaseModel):
-    decibel: float = Field(ge=80, le=140)
+    decibel: float = Field(ge=0, le=140)
     duration_minutes: float = Field(gt=0, le=1440)
     distance: float = Field(gt=0, le=10000)
     environment: Literal["indoor", "outdoor"]

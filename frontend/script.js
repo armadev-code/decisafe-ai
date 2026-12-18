@@ -111,6 +111,22 @@ function updateExposureResults(result) {
         "exposure-recommendation"
     );
 
+
+    // Handle levels below the dose threshold
+    if (dose === null) {
+
+        gauge.setAttribute("stroke-dashoffset", "100");
+
+        doseValue.textContent = "N/A";
+        status.textContent = exposure.status;
+        recommendation.textContent = exposure.recommendation;
+
+        status.style.color = "var(--text-secondary)";
+        status.style.borderColor = "var(--border)";
+
+        return;
+    }
+
     // Update gauge progress
     const progress = Math.min(Math.max(dose, 0), 100);
 
@@ -858,7 +874,7 @@ useMicrophonePrediction.addEventListener("click", () => {
     // Transfer estimated level when supported
     if (
         estimatedDba !== null &&
-        estimatedDba >= 80 &&
+        estimatedDba >= 0 &&
         estimatedDba <= 140
     ) {
 
@@ -871,7 +887,7 @@ useMicrophonePrediction.addEventListener("click", () => {
 
         measurementInfo.textContent =
             `Estimated level: ${estimatedDba.toFixed(1)} dBA. ` +
-            "Outside the supported simulation range (80–140 dBA).";
+            "Outside the supported simulation range (0–140 dBA).";
 
     } else {
 

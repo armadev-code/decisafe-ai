@@ -5,6 +5,20 @@ from backend.acoustics import (
 
 def assess_exposure(decibel: float, duration_minutes: float) -> dict:
 
+    # Handle levels below the occupational dose threshold
+    if decibel < 80:
+        return {
+            "noise_level_dba": decibel,
+            "duration_minutes": duration_minutes,
+            "exposure_dose": None,
+            "status": "Below dose threshold",
+            "recommendation": (
+                "The sound level is below the 80 dBA threshold "
+                "used in this occupational exposure model. "
+                "No dose estimate is provided."
+            )
+        }
+
     dose = calculate_noise_dose(decibel, duration_minutes)
 
     if dose >= 100:
