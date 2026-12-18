@@ -2,6 +2,8 @@
 const modeTabs = document.querySelectorAll(".mode-tab");
 
 let currentMode = "simulation";
+let microphoneStats = null;
+let uploadStats = null;
 
 // Analysis panels
 const simulationPanel = document.getElementById("simulation-panel");
@@ -311,7 +313,8 @@ uploadForm.addEventListener("submit", async (event) => {
         const formattedClass = result.predicted_class
             .replaceAll("_", " ")
             .replace(/\b\w/g, letter => letter.toUpperCase());
-
+        // Calculate uploaded audio measurements
+        uploadStats = await calculateRecordingStats(file);
         // Display prediction
         predictedClass.textContent = formattedClass;
         detectedSound = result.predicted_class;
@@ -334,25 +337,22 @@ uploadForm.addEventListener("submit", async (event) => {
 });
 
 
-// Transfer AI prediction to simulation
-const usePrediction = document.getElementById("use-prediction");
+// Transfer sound analysis to simulation
+function transferToSimulation(soundClass, stats) {
 
-usePrediction.addEventListener("click", () => {
+    if (!soundClass) return;
 
-    if (!detectedSound) {
-        return;
-    }
-
-    const soundSource = document.getElementById("sound-source");
-
-    // Select predicted sound source
-    soundSource.value = detectedSound;
-
-    // Switch to simulation mode
+    // Switch to simulation
     document.querySelector('[data-mode="simulation"]').click();
 
-    // Reset previous analysis
-    document.getElementById("dose-value").textContent = "--%";
+    // Set predicted sound source
+    document.getElementById("sound-source").value = soundClass;
+
+    // Reset previous results
+    const doseValue = document.getElementById("dose-value");
+
+    doseValue.textContent = "--%";
+    doseValue.nextElementSibling.textContent = "Reference Dose";
 
     document.getElementById("gauge-progress")
         .setAttribute("stroke-dashoffset", "100");
@@ -366,14 +366,47 @@ usePrediction.addEventListener("click", () => {
     document.getElementById("exposure-recommendation").textContent =
         "Enter your exposure details to run a simulation.";
 
-    // Require a new noise level
-    const noiseLevel = document.getElementById("noise-level");
-    noiseLevel.value = "";
-    noiseLevel.focus();
+    // Reset simulation inputs
+    const noiseInput = document.getElementById("noise-level");
+
+    noiseInput.value = "";
+
+    document.getElementById("duration").value = "";
+    document.getElementById("distance").value = "";
+
+    // Display measured sound levels
+    const measurementInfo = document.getElementById(
+        "measurement-info"
+    );
+
+    if (stats) {
+
+        measurementInfo.textContent =
+            `Average: ${stats.average.toFixed(1)} dBFS | ` +
+            `Peak: ${stats.peak.toFixed(1)} dBFS | ` +
+            `A-weighted: ${stats.weighted.toFixed(1)} dBFS. ` +
+            "Enter an environmental dBA value for simulation.";
+
+    } else {
+
+        measurementInfo.textContent =
+            "Enter an environmental dBA value.";
+
+    }
+
+    measurementInfo.hidden = false;
+
+    noiseInput.focus();
+}
+
+// Transfer uploaded audio
+const usePrediction = document.getElementById("use-prediction");
+
+usePrediction.addEventListener("click", () => {
+
+    transferToSimulation(detectedSound, uploadStats);
 
 });
-
-
 
 // Microphone recording controls
 const recordButton = document.getElementById("record-button");
@@ -487,10 +520,8 @@ recordButton.addEventListener("click", async () => {
 
                     if (session !== recordingSession) return;
 
-                    // Store latest A-weighted measurement
-                    latestWeightedDbfs = stats.weighted;
-                    updateEstimatedLevel();
-                    updateCalibrationControls();
+                    // Store microphone measurements
+                    microphoneStats = stats;
 
                     
 
@@ -669,11 +700,8 @@ function stopWaveform() {
 
 // Release previous audio preview
 function clearRecordingPreview() {
-    document.getElementById("estimated-level").hidden = true;
+    microphoneStats = null;
 
-    latestWeightedDbfs = null;
-    referenceLevel.value = "";
-    updateCalibrationControls();
 
     // Reset sound level measurements
     document.getElementById("live-level-value").textContent = "--";
@@ -851,65 +879,14 @@ const useMicrophonePrediction = document.getElementById(
     "use-microphone-prediction"
 );
 
-// Transfer microphone prediction and estimated sound level
 useMicrophonePrediction.addEventListener("click", () => {
 
-    if (!microphonePrediction) return;
-
-    // Calculate before switching modes
-    const estimatedDba = estimateDba(
-        latestWeightedDbfs,
-        calibrationOffset
+    transferToSimulation(
+        microphonePrediction,
+        microphoneStats
     );
 
-    detectedSound = microphonePrediction;
-
-    // Switch to simulation
-    usePrediction.click();
-
-    const noiseInput = document.getElementById("noise-level");
-
-    const measurementInfo = document.getElementById(
-        "measurement-info"
-    );
-
-    // Transfer estimated level when supported
-    if (
-        estimatedDba !== null &&
-        estimatedDba >= 0 &&
-        estimatedDba <= 140
-    ) {
-
-        noiseInput.value = estimatedDba.toFixed(1);
-
-        measurementInfo.textContent =
-            "Unverified microphone estimate. For simulation only.";
-
-    } else if (estimatedDba !== null) {
-
-        measurementInfo.textContent =
-            `Estimated level: ${estimatedDba.toFixed(1)} dBA. ` +
-            "Outside the supported simulation range (0–140 dBA).";
-
-    } else {
-
-        measurementInfo.textContent =
-            "No calibration available. Enter a reference noise level.";
-    }
-
-    measurementInfo.hidden = false;
-
-    // Clear previous simulation inputs
-    document.getElementById("duration").value = "";
-    document.getElementById("distance").value = "";
-
-    if (noiseInput.value) {
-        document.getElementById("duration").focus();
-    } else {
-        noiseInput.focus();
-    }
 });
-
 
 
 // Calculate RMS sound level in dBFS
@@ -1038,117 +1015,6 @@ function applyAWeighting(samples, sampleRate) {
     return data.map(value => value * 0.23418304260356643);
 }
 
-
-// Calibration controls
-const referenceLevel = document.getElementById("reference-level");
-const calibrateButton = document.getElementById("calibrate-button");
-const resetCalibration = document.getElementById("reset-calibration");
-const calibrationStatus = document.getElementById("calibration-status");
-const calibrationMessage = document.getElementById("calibration-message");
-
-// Calibration state
-let calibrationOffset = null;
-let latestWeightedDbfs = null;
-
-// Calculate calibration offset
-function calculateCalibrationOffset(referenceDba, measuredDbfs) {
-
-    if (!Number.isFinite(referenceDba) ||
-        !Number.isFinite(measuredDbfs)) {
-        throw new Error("Invalid calibration values.");
-    }
-
-    return referenceDba - measuredDbfs;
-}
-
-// Estimate environmental sound level
-function estimateDba(weightedDbfs, offset) {
-
-    if (!Number.isFinite(weightedDbfs) ||
-        !Number.isFinite(offset)) {
-        return null;
-    }
-
-    return weightedDbfs + offset;
-}
-
-
-
-
-// Validate calibration input
-function updateCalibrationControls() {
-
-    const hasMeasurement = Number.isFinite(latestWeightedDbfs);
-
-    const hasReference =
-        referenceLevel.value !== "" &&
-        referenceLevel.checkValidity();
-
-    calibrateButton.disabled = !(hasMeasurement && hasReference);
-
-    resetCalibration.disabled = calibrationOffset === null;
-}
-
-referenceLevel.addEventListener("input", updateCalibrationControls);
-
-// Apply calibration
-calibrateButton.addEventListener("click", () => {
-
-    if (calibrateButton.disabled) return;
-
-    document.getElementById("estimated-level").hidden = true;
-
-    const reference = Number(referenceLevel.value);
-
-    calibrationOffset = calculateCalibrationOffset(
-        reference,
-        latestWeightedDbfs
-    );
-
-    calibrationStatus.textContent = "Reference Applied";
-    calibrationStatus.style.color = "var(--primary)";
-
-    calibrationMessage.textContent =
-        `Offset: ${calibrationOffset.toFixed(2)} dB (unverified)`;
-
-    updateCalibrationControls();
-});
-
-// Reset calibration
-resetCalibration.addEventListener("click", () => {
-
-    document.getElementById("estimated-level").hidden = true;
-
-    calibrationOffset = null;
-    referenceLevel.value = "";
-
-    calibrationStatus.textContent = "Uncalibrated";
-    calibrationStatus.style.removeProperty("color");
-
-    calibrationMessage.textContent = "Calibration reset.";
-
-    updateCalibrationControls();
-});
-
-// Display estimated sound level
-function updateEstimatedLevel() {
-
-    const panel = document.getElementById("estimated-level");
-    const value = document.getElementById("estimated-dba");
-
-    const estimated = estimateDba(
-        latestWeightedDbfs,
-        calibrationOffset
-    );
-
-    if (estimated === null) {
-        panel.hidden = true;
-        return;
-    }
-
-    value.textContent = estimated.toFixed(1);
-    panel.hidden = false;
-}
 
 
 // How It Works dialog
