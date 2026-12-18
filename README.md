@@ -1,3 +1,6 @@
+<p align="center">
+  <img src="assets/cover.png" alt="DeciSafe AI" width="600">
+</p>
 # DeciSafe AI
 
 ### AI-Powered Environmental Sound Recognition and Noise Exposure Assessment
