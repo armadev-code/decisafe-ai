@@ -456,6 +456,29 @@ recordButton.addEventListener("click", async () => {
 
             audioPlayer.src = recordingURL;
             recordingPreview.hidden = false;
+
+
+
+            // Display recording statistics
+            calculateRecordingStats(recordedAudio)
+                .then(stats => {
+
+                    if (session !== recordingSession) return;
+
+                    document.getElementById("average-level").textContent =
+                        Number.isFinite(stats.average)
+                            ? stats.average.toFixed(1)
+                            : "-∞";
+
+                    document.getElementById("peak-level").textContent =
+                        Number.isFinite(stats.peak)
+                            ? stats.peak.toFixed(1)
+                            : "-∞";
+
+                })
+                .catch(error => {
+                    console.error("Statistics error:", error);
+                });
         };
 
         recorder.onerror = () => {
@@ -617,6 +640,11 @@ function stopWaveform() {
 
 // Release previous audio preview
 function clearRecordingPreview() {
+
+    // Reset sound level measurements
+    document.getElementById("live-level-value").textContent = "--";
+    document.getElementById("average-level").textContent = "--";
+    document.getElementById("peak-level").textContent = "--";
 
     microphoneResult.hidden = true;
     microphonePrediction = null;
@@ -816,4 +844,47 @@ function calculateDbfs(samples) {
     }
 
     return 20 * Math.log10(rms);
+}
+
+
+// Calculate recording statistics
+async function calculateRecordingStats(blob) {
+
+    const buffer = await blob.arrayBuffer();
+
+    const context = new AudioContext();
+
+    try {
+        const audio = await context.decodeAudioData(buffer);
+
+        let sumSquares = 0;
+        let peak = 0;
+
+        for (let channel = 0; channel < audio.numberOfChannels; channel++) {
+
+            const samples = audio.getChannelData(channel);
+
+            for (let i = 0; i < samples.length; i++) {
+
+                sumSquares += samples[i] * samples[i];
+
+                peak = Math.max(peak, Math.abs(samples[i]));
+            }
+        }
+
+        const totalSamples = audio.length * audio.numberOfChannels;
+
+        const rms = Math.sqrt(sumSquares / totalSamples);
+
+        const averageDbfs = 20 * Math.log10(rms);
+        const peakDbfs = 20 * Math.log10(peak);
+
+        return {
+            average: averageDbfs,
+            peak: peakDbfs
+        };
+
+    } finally {
+        await context.close();
+    }
 }
