@@ -1,6 +1,7 @@
 from io import BytesIO
 
 import soundfile as sf
+from fastapi.responses import RedirectResponse
 
 from fastapi import FastAPI, File, UploadFile, HTTPException
 
@@ -24,13 +25,9 @@ app=FastAPI(
 )
 
 
-@app.get("/")
+@app.get("/", include_in_schema=False)
 def home():
-    return {
-        "project":"DeciSafe AI",
-        "status":"running",
-        "version":"1.0.0"
-    }
+    return RedirectResponse(url="/app/")
 
 
 @app.get("/health")

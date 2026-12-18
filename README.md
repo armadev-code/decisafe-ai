@@ -8,6 +8,23 @@ DeciSafe AI is an AI-powered web application designed to help people
 understand their acoustic surroundings, recognize environmental sounds
 and make more informed decisions about noise exposure and hearing protection.
 
+## Live Demo
+
+🌐 **[Launch DeciSafe AI](https://decisafe-ai.onrender.com)**
+
+Experience real-time sound recognition, acoustic analysis
+and interactive noise exposure simulations directly
+in your browser.
+
+> **Hosting Notice**
+>
+> DeciSafe AI is hosted on Render's free tier.
+> After 15 minutes of inactivity, the server automatically
+> enters sleep mode. The first request may take approximately
+> 60 seconds while the service restarts.
+>
+> Thank you for your patience.
+
 ## The Problem
 
 Every day, people encounter potentially harmful noise from construction
