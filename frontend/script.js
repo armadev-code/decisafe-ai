@@ -469,6 +469,11 @@ recordButton.addEventListener("click", async () => {
 
                     if (session !== recordingSession) return;
 
+                    // Store latest A-weighted measurement
+                    latestWeightedDbfs = stats.weighted;
+
+                    updateCalibrationControls();
+
                     
 
                     document.getElementById("average-level").textContent =
@@ -646,6 +651,10 @@ function stopWaveform() {
 
 // Release previous audio preview
 function clearRecordingPreview() {
+
+    latestWeightedDbfs = null;
+    referenceLevel.value = "";
+    updateCalibrationControls();
 
     // Reset sound level measurements
     document.getElementById("live-level-value").textContent = "--";
@@ -959,3 +968,91 @@ function applyAWeighting(samples, sampleRate) {
     // Normalize gain at 1 kHz
     return data.map(value => value * 0.23418304260356643);
 }
+
+
+// Calibration controls
+const referenceLevel = document.getElementById("reference-level");
+const calibrateButton = document.getElementById("calibrate-button");
+const resetCalibration = document.getElementById("reset-calibration");
+const calibrationStatus = document.getElementById("calibration-status");
+const calibrationMessage = document.getElementById("calibration-message");
+
+// Calibration state
+let calibrationOffset = null;
+let latestWeightedDbfs = null;
+
+// Calculate calibration offset
+function calculateCalibrationOffset(referenceDba, measuredDbfs) {
+
+    if (!Number.isFinite(referenceDba) ||
+        !Number.isFinite(measuredDbfs)) {
+        throw new Error("Invalid calibration values.");
+    }
+
+    return referenceDba - measuredDbfs;
+}
+
+// Estimate environmental sound level
+function estimateDba(weightedDbfs, offset) {
+
+    if (!Number.isFinite(weightedDbfs) ||
+        !Number.isFinite(offset)) {
+        return null;
+    }
+
+    return weightedDbfs + offset;
+}
+
+
+
+
+// Validate calibration input
+function updateCalibrationControls() {
+
+    const hasMeasurement = Number.isFinite(latestWeightedDbfs);
+
+    const hasReference =
+        referenceLevel.value !== "" &&
+        referenceLevel.checkValidity();
+
+    calibrateButton.disabled = !(hasMeasurement && hasReference);
+
+    resetCalibration.disabled = calibrationOffset === null;
+}
+
+referenceLevel.addEventListener("input", updateCalibrationControls);
+
+// Apply calibration
+calibrateButton.addEventListener("click", () => {
+
+    if (calibrateButton.disabled) return;
+
+    const reference = Number(referenceLevel.value);
+
+    calibrationOffset = calculateCalibrationOffset(
+        reference,
+        latestWeightedDbfs
+    );
+
+    calibrationStatus.textContent = "Reference Applied";
+    calibrationStatus.style.color = "var(--primary)";
+
+    calibrationMessage.textContent =
+        `Offset: ${calibrationOffset.toFixed(2)} dB (unverified)`;
+
+    updateCalibrationControls();
+});
+
+// Reset calibration
+resetCalibration.addEventListener("click", () => {
+
+    calibrationOffset = null;
+    referenceLevel.value = "";
+
+    calibrationStatus.textContent = "Uncalibrated";
+    calibrationStatus.style.removeProperty("color");
+
+    calibrationMessage.textContent = "Calibration reset.";
+
+    updateCalibrationControls();
+});
