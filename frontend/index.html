@@ -9,8 +9,35 @@
     <script src="script.js" defer></script>
   </head>
   <body>
+    <!-- Main navigation -->
     <header>
-      <h1>DeciSafe AI</h1>
+      <div class="navbar">
+        <div class="brand">
+          <svg
+            class="brand-logo"
+            viewBox="0 0 44 40"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="4"
+            stroke-linecap="round"
+            aria-hidden="true"
+          >
+            <path d="M4 17V23" />
+            <path d="M10 11V29" />
+            <path d="M16 5V35" />
+            <path d="M22 13V27" />
+            <path d="M28 3V37" />
+            <path d="M34 10V30" />
+            <path d="M40 16V24" />
+          </svg>
+
+          <h1>DeciSafe <span>AI</span></h1>
+        </div>
+
+        <button type="button" class="help-button" id="help-button">
+          How It Works
+        </button>
+      </div>
     </header>
 
     <main>
@@ -393,5 +420,55 @@
         </section>
       </div>
     </main>
+    <!-- How It Works modal -->
+    <dialog id="help-dialog" aria-labelledby="help-title">
+      <div class="dialog-header">
+        <h2 id="help-title">How It Works</h2>
+
+        <button type="button" id="close-help" aria-label="Close dialog">
+          &times;
+        </button>
+      </div>
+
+      <div class="help-content">
+        <div class="help-item">
+          <h3>01 — Microphone</h3>
+          <p>
+            Record five seconds of environmental audio, monitor relative sound
+            levels and identify sound sources using AI.
+          </p>
+        </div>
+
+        <div class="help-item">
+          <h3>02 — Upload Audio</h3>
+          <p>
+            Upload a WAV file and let our trained machine learning model
+            classify the sound.
+          </p>
+        </div>
+
+        <div class="help-item">
+          <h3>03 — Simulation</h3>
+          <p>
+            Enter noise level, exposure duration and distance to estimate
+            exposure dose and explore protective measures.
+          </p>
+        </div>
+
+        <div class="help-item">
+          <h3>04 — Calibration</h3>
+          <p>
+            Use a calibrated reference sound level meter to estimate
+            environmental noise levels in dBA.
+          </p>
+        </div>
+
+        <div class="help-disclaimer">
+          This prototype is intended for educational and awareness purposes. It
+          does not replace professional sound measurement equipment or
+          occupational safety assessments.
+        </div>
+      </div>
+    </dialog>
   </body>
 </html>

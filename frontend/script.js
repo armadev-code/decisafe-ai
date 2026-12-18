@@ -1081,3 +1081,17 @@ function updateEstimatedLevel() {
     value.textContent = estimated.toFixed(1);
     panel.hidden = false;
 }
+
+
+// How It Works dialog
+const helpButton = document.getElementById("help-button");
+const helpDialog = document.getElementById("help-dialog");
+const closeHelp = document.getElementById("close-help");
+
+helpButton.addEventListener("click", () => {
+    helpDialog.showModal();
+});
+
+closeHelp.addEventListener("click", () => {
+    helpDialog.close();
+});

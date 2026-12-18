@@ -34,15 +34,93 @@ body {
 }
 
 /* Header */
+/* Header */
 header {
-    padding: 24px 8%;
+    background: rgba(2, 15, 27, 0.95);
     border-bottom: 1px solid var(--border);
 }
 
-header h1 {
+.navbar {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 22px 24px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+/* Brand identity */
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.brand-logo {
+    width: 42px;
+    height: 42px;
+    color: var(--primary);
+}
+
+.brand h1 {
     font-size: 28px;
     font-weight: 700;
+    letter-spacing: -0.8px;
+    color: var(--text-primary);
+}
+
+.brand h1 span {
     color: var(--primary);
+}
+
+/* Help button */
+.help-button {
+    padding: 10px 18px;
+
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+
+    color: var(--text-secondary);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 500;
+
+    cursor: pointer;
+    transition: 0.25s;
+}
+
+.help-button:hover {
+    color: var(--primary);
+    border-color: var(--primary);
+    background: rgba(32, 230, 204, 0.05);
+}
+
+/* Responsive navigation */
+@media (max-width: 600px) {
+
+    .navbar {
+        padding: 16px;
+    }
+
+    .brand {
+        gap: 8px;
+    }
+
+    .brand h1 {
+        font-size: 21px;
+    }
+
+    .brand-logo {
+        width: 32px;
+        height: 32px;
+    }
+
+    .help-button {
+        padding: 8px 12px;
+        font-size: 12px;
+    }
 }
 
 /* Main content */
@@ -768,4 +846,87 @@ select {
     margin-top: 8px;
     font-size: 13px;
     color: var(--warning);
+}
+
+
+/* Help dialog */
+#help-dialog {
+    width: 90%;
+    max-width: 560px;
+    max-height: 85vh;
+
+    margin: auto;
+    padding: 28px;
+
+    background: var(--surface);
+    color: var(--text-primary);
+
+    border: 1px solid var(--border);
+    border-radius: 20px;
+
+    overflow-y: auto;
+}
+
+/* Background blur */
+#help-dialog::backdrop {
+    background: rgba(0, 8, 16, 0.75);
+    backdrop-filter: blur(6px);
+}
+
+.dialog-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    margin-bottom: 24px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+}
+
+.dialog-header h2 {
+    font-size: 24px;
+}
+
+#close-help {
+    background: transparent;
+    border: none;
+    color: var(--text-secondary);
+
+    font-size: 30px;
+    cursor: pointer;
+    transition: color 0.2s;
+}
+
+#close-help:hover {
+    color: var(--primary);
+}
+
+.help-content {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+}
+
+.help-item h3 {
+    color: var(--primary);
+    font-size: 17px;
+    margin-bottom: 6px;
+}
+
+.help-item p {
+    color: var(--text-secondary);
+    font-size: 15px;
+    line-height: 1.7;
+}
+
+.help-disclaimer {
+    padding: 16px;
+
+    background: rgba(251, 191, 36, 0.06);
+    border: 1px solid rgba(251, 191, 36, 0.2);
+    border-radius: 12px;
+
+    color: var(--warning);
+    font-size: 13px;
+    line-height: 1.6;
 }
