@@ -421,6 +421,19 @@ recordButton.addEventListener("click", async () => {
         }
 
         microphoneStream = stream;
+        // Inspect microphone settings
+        const microphoneSettings = stream
+            .getAudioTracks()[0]
+            .getSettings();
+
+        console.table({
+            sampleRate: microphoneSettings.sampleRate,
+            channelCount: microphoneSettings.channelCount,
+            sampleSize: microphoneSettings.sampleSize,
+            echoCancellation: microphoneSettings.echoCancellation,
+            noiseSuppression: microphoneSettings.noiseSuppression,
+            autoGainControl: microphoneSettings.autoGainControl
+        });
         const track = stream.getAudioTracks()[0];
 
         console.log("Microphone:", track.label);
