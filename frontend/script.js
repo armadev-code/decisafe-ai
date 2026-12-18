@@ -471,7 +471,7 @@ recordButton.addEventListener("click", async () => {
 
                     // Store latest A-weighted measurement
                     latestWeightedDbfs = stats.weighted;
-
+                    updateEstimatedLevel();
                     updateCalibrationControls();
 
                     
@@ -651,6 +651,7 @@ function stopWaveform() {
 
 // Release previous audio preview
 function clearRecordingPreview() {
+    document.getElementById("estimated-level").hidden = true;
 
     latestWeightedDbfs = null;
     referenceLevel.value = "";
@@ -1027,6 +1028,8 @@ calibrateButton.addEventListener("click", () => {
 
     if (calibrateButton.disabled) return;
 
+    document.getElementById("estimated-level").hidden = true;
+
     const reference = Number(referenceLevel.value);
 
     calibrationOffset = calculateCalibrationOffset(
@@ -1046,6 +1049,8 @@ calibrateButton.addEventListener("click", () => {
 // Reset calibration
 resetCalibration.addEventListener("click", () => {
 
+    document.getElementById("estimated-level").hidden = true;
+
     calibrationOffset = null;
     referenceLevel.value = "";
 
@@ -1056,3 +1061,23 @@ resetCalibration.addEventListener("click", () => {
 
     updateCalibrationControls();
 });
+
+// Display estimated sound level
+function updateEstimatedLevel() {
+
+    const panel = document.getElementById("estimated-level");
+    const value = document.getElementById("estimated-dba");
+
+    const estimated = estimateDba(
+        latestWeightedDbfs,
+        calibrationOffset
+    );
+
+    if (estimated === null) {
+        panel.hidden = true;
+        return;
+    }
+
+    value.textContent = estimated.toFixed(1);
+    panel.hidden = false;
+}
